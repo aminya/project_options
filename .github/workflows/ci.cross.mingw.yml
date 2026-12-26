@@ -35,7 +35,7 @@ jobs:
         with:
           submodules: true
       - name: Cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: |
             ~/vcpkg
