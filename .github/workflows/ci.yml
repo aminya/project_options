@@ -19,7 +19,7 @@ jobs:
         os:
           - windows-2022
           - ubuntu-22.04
-          - macos-14
+          - macos-15
         compiler:
           - llvm-19
           - gcc

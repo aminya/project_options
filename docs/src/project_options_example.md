@@ -11,6 +11,7 @@ cmake_minimum_required(VERSION 3.20)
 
 # set a default CXX standard for the tools and targets that do not specify them.
 # If commented, the latest supported standard for your compiler is automatically set.
+# Automatic selection includes C++23 and C++26 when CMake exposes support for them.
 # set(CMAKE_CXX_STANDARD 20)
 
 include(FetchContent)
