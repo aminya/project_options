@@ -42,6 +42,24 @@ endif()
 
 project(myproj VERSION 0.2.0 LANGUAGES CXX C)
 
+# Conan's default profile can infer an older MSVC runtime toolset for clang-cl.
+# Match the CI host setting to the installed Visual Studio toolset before the first find_package().
+if(WIN32
+   AND "$ENV{GITHUB_ACTIONS}" STREQUAL "true"
+   AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+   AND CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC"
+   AND CONAN_HOST_PROFILE STREQUAL "default;auto-cmake"
+   AND NOT CONAN_INSTALL_ARGS MATCHES "compiler[.]runtime_version="
+)
+  set(_msvc_toolset_version "$ENV{VCToolsVersion}")
+  if(NOT _msvc_toolset_version)
+    set(_msvc_toolset_version "${CMAKE_VS_PLATFORM_TOOLSET_VERSION}")
+  endif()
+  if(_msvc_toolset_version MATCHES "^14[.]([0-9])")
+    list(APPEND CONAN_INSTALL_ARGS -s:h "compiler.runtime_version=v14${CMAKE_MATCH_1}")
+  endif()
+endif()
+
 include(cmake/rpath.cmake) # Set rpath for installed programs, used in runtime installation test
 
 set(PCH_HEADERS
