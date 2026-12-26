@@ -31,7 +31,7 @@ jobs:
             cross_cc: i686-w64-mingw32-gcc
             cross_cxx: i686-w64-mingw32-g++
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - name: Cache
