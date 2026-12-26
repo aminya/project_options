@@ -1,5 +1,33 @@
 include_guard()
 
+function(_select_cppcheck_cxx_standard output requested)
+  if(requested STREQUAL "98")
+    set(requested 03)
+  endif()
+
+  set("${output}" "" PARENT_SCOPE)
+  if(NOT requested MATCHES "^(03|11|14|17|20|23|26)$")
+    return()
+  endif()
+
+  foreach(version IN ITEMS 26 23 20 17 14 11 03)
+    if(version GREATER requested)
+      continue()
+    endif()
+
+    # Older cppcheck versions exit immediately on --version, so probe the standard first.
+    execute_process(
+      COMMAND "${CPPCHECK}" "--std=c++${version}" --version
+      RESULT_VARIABLE result
+      OUTPUT_QUIET ERROR_QUIET
+    )
+    if(result STREQUAL "0")
+      set("${output}" "${version}" PARENT_SCOPE)
+      return()
+    endif()
+  endforeach()
+endfunction()
+
 # Enable static analysis with Cppcheck
 macro(enable_cppcheck CPPCHECK_OPTIONS)
   find_program(CPPCHECK cppcheck)
@@ -37,13 +65,19 @@ macro(enable_cppcheck CPPCHECK_OPTIONS)
     # C cppcheck
     set(CMAKE_C_CPPCHECK ${CMAKE_CXX_CPPCHECK})
 
-    if(NOT "${CMAKE_CXX_STANDARD}" STREQUAL "")
-      if(CMAKE_CXX_STANDARD MATCHES [[^(03|11|14|17|20|23|26)$]])
-        set(CMAKE_CXX_CPPCHECK ${CMAKE_CXX_CPPCHECK} --std=c++${CMAKE_CXX_STANDARD})
+    if(NOT "${CMAKE_CXX_STANDARD}" STREQUAL "" AND NOT CMAKE_CXX_CPPCHECK MATCHES "(^|;)--std=c[+][+]")
+      _select_cppcheck_cxx_standard(cppcheck_standard "${CMAKE_CXX_STANDARD}")
+      if(cppcheck_standard)
+        list(APPEND CMAKE_CXX_CPPCHECK "--std=c++${cppcheck_standard}")
+        if(NOT cppcheck_standard STREQUAL CMAKE_CXX_STANDARD)
+          message(
+            STATUS "cppcheck does not support C++${CMAKE_CXX_STANDARD}. Using C++${cppcheck_standard} instead."
+          )
+        endif()
       else()
         message(
           STATUS
-            "cppcheck doesn't support specified C++ standard ${CMAKE_CXX_STANDARD}. Using the cppcheck default C++ standard version."
+            "cppcheck does not support the requested C++ standard ${CMAKE_CXX_STANDARD}. Using the cppcheck default."
         )
       endif()
     endif()
