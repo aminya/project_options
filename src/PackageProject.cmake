@@ -415,7 +415,7 @@ function(package_project)
 
   # download ycm
   FetchContent_Declare(
-    _ycm URL https://github.com/robotology/ycm/archive/refs/tags/v0.13.0.zip SOURCE_SUBDIR
+    _ycm URL https://github.com/robotology/ycm/archive/refs/tags/v0.18.7.zip SOURCE_SUBDIR
              this-directory-does-not-exist
   )
   FetchContent_GetProperties(_ycm)
