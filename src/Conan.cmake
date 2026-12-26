@@ -1,5 +1,7 @@
 include_guard()
 
+set(_PROJECT_OPTIONS_CONAN_PROVIDER_WRAPPER "${CMAKE_CURRENT_LIST_DIR}/ConanProvider.cmake")
+
 function(conan_get_version conan_current_version)
   find_program(conan_command "conan" REQUIRED)
   execute_process(
@@ -213,8 +215,10 @@ macro(_run_conan2)
     )
   endif()
 
+  set(_project_options_conan_default_profile OFF)
   if(NOT _args_HOST_PROFILE)
     set(_args_HOST_PROFILE "default;auto-cmake")
+    set(_project_options_conan_default_profile ON)
   endif()
 
   if(NOT _args_BUILD_PROFILE)
@@ -235,6 +239,10 @@ macro(_run_conan2)
 
   # A workaround from https://github.com/conan-io/cmake-conan/issues/595
   list(APPEND CMAKE_PROJECT_TOP_LEVEL_INCLUDES "${CMAKE_BINARY_DIR}/conan_provider.cmake")
+  if(CMAKE_HOST_WIN32 AND _project_options_conan_default_profile)
+    # Register after cmake-conan so the wrapper can add the detected toolset before installation.
+    list(APPEND CMAKE_PROJECT_TOP_LEVEL_INCLUDES "${_PROJECT_OPTIONS_CONAN_PROVIDER_WRAPPER}")
+  endif()
 
   # Add this to invoke conan even when there's no find_package in CMakeLists.txt.
   # This helps users get the third-party package names, which is used in later find_package.
@@ -283,6 +291,9 @@ Named String:
   guess the system defaults. If multiple profiles are specified, a
   `compound profile <https://docs.conan.io/2.0/reference/commands/install.html#profiles-settings-options-conf>`_
   will be used - compounded from left to right, where right has the highest priority.
+  For the implicit default profile on Windows, Clang using the MSVC ABI also
+  receives the detected MSVC runtime version. Specify ``HOST_PROFILE`` or
+  ``compiler.runtime_version`` in ``INSTALL_ARGS`` to control this setting.
 
 -  ``BUILD_PROFILE``: (Defaults to ``"default"``). This option
   sets the build profile used by conan. If multiple profiles are specified,

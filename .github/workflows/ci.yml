@@ -74,43 +74,6 @@ jobs:
           doxygen: true
           python: true
 
-      - name: Configure Conan MSVC runtime for Clang
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          conan profile detect --force
-          if ($LASTEXITCODE -ne 0) { throw 'Conan profile detection failed' }
-          $profilePath = conan profile path default
-          if ($LASTEXITCODE -ne 0 -or -not $profilePath) { throw 'Could not locate the default Conan profile' }
-          $profileContent = Get-Content -LiteralPath $profilePath -Raw
-          if ($profileContent -notmatch '(?m)^[ \t]*compiler[ \t]*=[ \t]*clang[ \t]*\r?$' -or
-              $profileContent -notmatch '(?m)^[ \t]*compiler[.]runtime_version[ \t]*=[ \t]*v143[ \t]*\r?$') {
-            Write-Host 'Default profile does not require the Clang runtime adjustment'
-            return
-          }
-
-          $toolsetVersion = $env:VCToolsVersion
-          if (-not $toolsetVersion) {
-            $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-            if (-not (Test-Path -LiteralPath $vswhere)) { throw 'vswhere was not found' }
-            $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-            if ($LASTEXITCODE -ne 0 -or -not $installation) { throw 'Visual Studio C++ tools were not found' }
-            $versionFile = Join-Path $installation 'VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt'
-            if (-not (Test-Path -LiteralPath $versionFile)) { throw "MSVC toolset version file not found: $versionFile" }
-            $toolsetVersion = (Get-Content -LiteralPath $versionFile -Raw).Trim()
-          }
-          $toolsetMatch = [regex]::Match($toolsetVersion, '^14[.](\d)')
-          if (-not $toolsetMatch.Success) { throw "Unrecognized MSVC toolset version: $toolsetVersion" }
-          $runtimeVersion = "v14$($toolsetMatch.Groups[1].Value)"
-          $updatedProfile = [regex]::Replace(
-            $profileContent,
-            '(?m)^([ \t]*compiler[.]runtime_version[ \t]*=[ \t]*)v143([ \t]*\r?)$',
-            '${1}' + $runtimeVersion + '${2}'
-          )
-          Set-Content -LiteralPath $profilePath -Value $updatedProfile -NoNewline -Encoding utf8
-          Write-Host "Configured Conan Clang runtime $runtimeVersion for MSVC $toolsetVersion"
-
       # The mingw64 distribution used for the Windows gcc job ships its own CMake, and its libcurl has
       # no trust store ("no trust anchors configured"), so every HTTPS download made through it —
       # FetchContent, ExternalProject — fails certificate verification. Point it at the CA bundle that
