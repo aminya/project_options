@@ -156,6 +156,7 @@ words:
   - VSCMD
   - VSINSTALLDIR
   - vsversion
+  - vswhere
   - Wanalyzer
   - Wcast
   - Wconversion
