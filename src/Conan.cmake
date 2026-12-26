@@ -203,14 +203,21 @@ macro(_run_conan2)
     )
   endif()
 
-  # Download automatically, you can also just copy the conan.cmake file
-  if(NOT EXISTS "${CMAKE_BINARY_DIR}/conan_provider.cmake")
+  # Replace the previous pinned provider on reconfigure, while allowing a manually supplied provider.
+  set(_download_conan_provider ON)
+  if(EXISTS "${CMAKE_BINARY_DIR}/conan_provider.cmake")
+    file(SHA256 "${CMAKE_BINARY_DIR}/conan_provider.cmake" _conan_provider_hash)
+    if(NOT _conan_provider_hash STREQUAL "0a5eb4afbdd94faf06dcbf82d3244331605ef2176de32c09ea9376e768cbb0fc")
+      set(_download_conan_provider OFF)
+    endif()
+  endif()
+  if(_download_conan_provider)
     message(STATUS "Downloading conan_provider.cmake from https://github.com/conan-io/cmake-conan")
     file(
       DOWNLOAD
-      "https://raw.githubusercontent.com/conan-io/cmake-conan/f6464d1e13ef7a47c569f5061f9607ea63339d39/conan_provider.cmake"
+      "https://raw.githubusercontent.com/conan-io/cmake-conan/9469f678e1e50192392d6c05f61b3f13c1035c9f/conan_provider.cmake"
       "${CMAKE_BINARY_DIR}/conan_provider.cmake"
-      EXPECTED_HASH SHA256=0a5eb4afbdd94faf06dcbf82d3244331605ef2176de32c09ea9376e768cbb0fc
+      EXPECTED_HASH SHA256=d574ac4f1ad0784e743304fde4af6e6692191783afae4898974903b622928546
       # TLS_VERIFY ON # fails on some systems
     )
   endif()

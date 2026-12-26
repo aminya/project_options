@@ -58,7 +58,9 @@ macro(_project_options_conan_provide_dependency method package_name)
   conan_provide_dependency("${method}" "${package_name}" ${ARGN})
 endmacro()
 
-cmake_language(
-  SET_DEPENDENCY_PROVIDER _project_options_conan_provide_dependency
-  SUPPORTED_METHODS FIND_PACKAGE
-)
+if(EXISTS "${CMAKE_SOURCE_DIR}/conanfile.py" OR EXISTS "${CMAKE_SOURCE_DIR}/conanfile.txt")
+  cmake_language(
+    SET_DEPENDENCY_PROVIDER _project_options_conan_provide_dependency
+    SUPPORTED_METHODS FIND_PACKAGE
+  )
+endif()
