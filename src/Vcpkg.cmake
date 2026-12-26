@@ -212,7 +212,7 @@ Or by specifying the options
 
    run_vcpkg(
        VCPKG_URL "https://github.com/microsoft/vcpkg.git"
-       VCPKG_REV "0cb95c860ea83aafc1b24350510b30dec535989a"
+       VCPKG_REV "9eec002df1cd109f8f104cd966a763daf9751489"
        ENABLE_VCPKG_UPDATE
    )
 

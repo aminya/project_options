@@ -45,7 +45,7 @@ Example for a shallow clone and checking out of a specific revision:
     REPOSITORY_PATH
     "$ENV{HOME}/vcpkg"
     REVISION
-    ecd22cc3acc8ee3c406e566db1e19ece1f17f409
+    9eec002df1cd109f8f104cd966a763daf9751489
   )
 
 
@@ -190,7 +190,7 @@ Input variables:
     REPOSITORY_PATH
     "$ENV{HOME}/vcpkg"
     REVISION
-    ecd22cc3acc8ee3c406e566db1e19ece1f17f409
+    9eec002df1cd109f8f104cd966a763daf9751489
   )
 
 .. code:: cmake

@@ -22,7 +22,7 @@ endif()
 set(VCPKG_OVERLAY_TRIPLETS "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg_triplets")
 
 run_vcpkg(VCPKG_URL "https://github.com/microsoft/vcpkg.git" VCPKG_REV
-          "0cb95c860ea83aafc1b24350510b30dec535989a" ENABLE_VCPKG_UPDATE
+          "9eec002df1cd109f8f104cd966a763daf9751489" ENABLE_VCPKG_UPDATE
 )
 # cspell:ignore cmaketoolchain
 if(WIN32)
