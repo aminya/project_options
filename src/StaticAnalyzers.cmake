@@ -38,7 +38,7 @@ macro(enable_cppcheck CPPCHECK_OPTIONS)
     set(CMAKE_C_CPPCHECK ${CMAKE_CXX_CPPCHECK})
 
     if(NOT "${CMAKE_CXX_STANDARD}" STREQUAL "")
-      if(CMAKE_CXX_STANDARD MATCHES [[03|11|14|17|20]])
+      if(CMAKE_CXX_STANDARD MATCHES [[^(03|11|14|17|20|23|26)$]])
         set(CMAKE_CXX_CPPCHECK ${CMAKE_CXX_CPPCHECK} --std=c++${CMAKE_CXX_STANDARD})
       else()
         message(

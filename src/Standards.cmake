@@ -22,7 +22,8 @@ macro(set_standards)
     _set_language_standard(
       CXX_LATEST_STANDARD
       CXX
-      # 23
+      26
+      23
       20
       17
       14
