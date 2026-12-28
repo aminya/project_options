@@ -4,7 +4,21 @@ cmake_minimum_required(VERSION 3.16...3.21)
 include(../../src/Index.cmake)
 
 run_vcpkg()
-run_conan()
+if(CMAKE_HOST_APPLE)
+  # docopt.cpp 0.6.3 relies on a transitive <algorithm> include removed by newer libc++ modes.
+  run_conan(
+    INSTALL_ARGS
+    --build=missing
+    -c
+    tools.system.package_manager:mode=install
+    -c
+    tools.system.package_manager:sudo=True
+    -c:h
+    [=[docopt.cpp/*:tools.build:cxxflags=["-include","algorithm"]]=]
+  )
+else()
+  run_conan()
+endif()
 
 project(anotherproj VERSION 0.1.0 LANGUAGES CXX C)
 
