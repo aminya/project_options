@@ -74,20 +74,24 @@ jobs:
           doxygen: true
           python: true
 
-      # The mingw64 distribution used for the Windows gcc job ships its own CMake, and its libcurl has
-      # no trust store ("no trust anchors configured"), so every HTTPS download made through it —
-      # FetchContent, ExternalProject — fails certificate verification. Point it at the CA bundle that
-      # Git for Windows installs. SSL_CERT_FILE is honored by CMake 3.25 and later.
+      # MinGW CMake's libcurl may not have a CA bundle. Export the Windows trusted roots so
+      # FetchContent and file(DOWNLOAD) can verify HTTPS certificates.
       - name: Setup CA bundle for the mingw CMake
         if: ${{ contains(matrix.os, 'windows') && matrix.compiler == 'gcc' }}
         shell: pwsh
         run: |
-          $bundle = "$env:ProgramFiles\Git\mingw64\etc\ssl\certs\ca-bundle.crt"
-          if (Test-Path $bundle) {
-            "SSL_CERT_FILE=$bundle" >> $env:GITHUB_ENV
-          } else {
-            Write-Host "::warning::No CA bundle found at $bundle"
+          $ErrorActionPreference = 'Stop'
+          $bundle = Join-Path $env:RUNNER_TEMP 'windows-trusted-roots.pem'
+          $certificates = Get-ChildItem -Path Cert:\LocalMachine\Root, Cert:\CurrentUser\Root |
+            Sort-Object Thumbprint -Unique
+          if (-not $certificates) { throw 'No trusted root certificates found' }
+          $lines = foreach ($certificate in $certificates) {
+            '-----BEGIN CERTIFICATE-----'
+            [Convert]::ToBase64String($certificate.RawData, [Base64FormattingOptions]::InsertLineBreaks)
+            '-----END CERTIFICATE-----'
           }
+          Set-Content -LiteralPath $bundle -Value $lines -Encoding ascii
+          "SSL_CERT_FILE=$bundle" >> $env:GITHUB_ENV
 
       - name: Test
         if: ${{ !cancelled() }}
