@@ -15,8 +15,8 @@
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="../_static/documentation_options.js?v=8d643f27"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -62,6 +62,7 @@
 <li class="toctree-l1"><a class="reference internal" href="#target-link-system-libraries"><code class="docutils literal notranslate"><span class="pre">target_link_system_libraries</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="#dynamic-project-options"><code class="docutils literal notranslate"><span class="pre">dynamic_project_options</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="#target-disable-static-analysis"><code class="docutils literal notranslate"><span class="pre">target_disable_static_analysis</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="#check-libfuzzer-support"><code class="docutils literal notranslate"><span class="pre">check_libfuzzer_support</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="#check-clang-gnu-driver-on-windows"><code class="docutils literal notranslate"><span class="pre">check_clang_gnu_driver_on_windows</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="#check-msvc-debug-runtime"><code class="docutils literal notranslate"><span class="pre">check_msvc_debug_runtime</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="#link-shared-sanitizer"><code class="docutils literal notranslate"><span class="pre">link_shared_sanitizer</span></code></a></li>
@@ -118,6 +119,7 @@
 
 <span class="c"># set a default CXX standard for the tools and targets that do not specify them.</span>
 <span class="c"># If commented, the latest supported standard for your compiler is automatically set.</span>
+<span class="c"># Automatic selection includes C++23 and C++26 when CMake exposes support for them.</span>
 <span class="c"># set(CMAKE_CXX_STANDARD 20)</span>
 
 <span class="nf">include(</span><span class="nb">FetchContent</span><span class="nf">)</span>
@@ -127,7 +129,7 @@
 
 <span class="c"># Add project_options from https://github.com/aminya/project_options</span>
 <span class="c"># Change the version in the following URL to update the package (watch the releases of the repository for future updates)</span>
-<span class="nf">set(</span><span class="no">PROJECT_OPTIONS_VERSION</span><span class="w"> </span><span class="s">"v0.42.0"</span><span class="nf">)</span>
+<span class="nf">set(</span><span class="no">PROJECT_OPTIONS_VERSION</span><span class="w"> </span><span class="s">"v0.45.0"</span><span class="nf">)</span>
 <span class="nf">FetchContent_Declare(</span>
 <span class="w">  </span><span class="nb">_project_options</span>
 <span class="w">  </span><span class="no">URL</span><span class="w"> </span><span class="na">https://github.com/aminya/project_options/archive/refs/tags/</span><span class="o">${</span><span class="nt">PROJECT_OPTIONS_VERSION</span><span class="o">}</span><span class="p">.</span><span class="nb">zip</span><span class="nf">)</span>
@@ -137,7 +139,7 @@
 <span class="c"># install vcpkg dependencies: - should be called before defining project()</span>
 <span class="nf">run_vcpkg(</span>
 <span class="w">    </span><span class="no">VCPKG_URL</span><span class="w"> </span><span class="s">"https://github.com/microsoft/vcpkg.git"</span>
-<span class="w">    </span><span class="no">VCPKG_REV</span><span class="w"> </span><span class="s">"0cb95c860ea83aafc1b24350510b30dec535989a"</span>
+<span class="w">    </span><span class="no">VCPKG_REV</span><span class="w"> </span><span class="s">"9eec002df1cd109f8f104cd966a763daf9751489"</span>
 <span class="nf">)</span>
 <span class="c"># Install conan dependencies: - should be called before defining project()</span>
 <span class="nf">run_conan()</span>
@@ -378,7 +380,7 @@ rule set in Visual Studio.</p></li>
 <p>Or by specifying the options</p>
 <div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nf">run_vcpkg(</span>
 <span class="w">    </span><span class="no">VCPKG_URL</span><span class="w"> </span><span class="s">"https://github.com/microsoft/vcpkg.git"</span>
-<span class="w">    </span><span class="no">VCPKG_REV</span><span class="w"> </span><span class="s">"0cb95c860ea83aafc1b24350510b30dec535989a"</span>
+<span class="w">    </span><span class="no">VCPKG_REV</span><span class="w"> </span><span class="s">"9eec002df1cd109f8f104cd966a763daf9751489"</span>
 <span class="w">    </span><span class="no">ENABLE_VCPKG_UPDATE</span>
 <span class="nf">)</span>
 </pre></div>
@@ -491,11 +493,11 @@ to add more header interface directories.</p>
 <h1><code class="docutils literal notranslate"><span class="pre">target_find_dependencies</span></code><a class="headerlink" href="#target-find-dependencies" title="Link to this heading"></a></h1>
 <div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nf">target_find_dependencies(</span><span class="nv">&lt;target_name&gt;</span>
 <span class="w">  </span><span class="p">[</span>
-<span class="w">   </span><span class="o">&lt;</span><span class="no">INTERFACE</span><span class="p">|</span><span class="no">PUBLIC</span><span class="p">|</span><span class="no">PRIVATE</span><span class="p">|</span><span class="no">INTERFACE_CONFIG</span><span class="p">|</span><span class="no">PUBLIC_CONFIG</span><span class="p">|</span><span class="no">PRIVATE_CONFIG</span><span class="o">&gt;</span>
+<span class="w">   </span><span class="p">&lt;</span><span class="no">INTERFACE</span><span class="p">|</span><span class="no">PUBLIC</span><span class="p">|</span><span class="no">PRIVATE</span><span class="p">|</span><span class="no">INTERFACE_CONFIG</span><span class="p">|</span><span class="no">PUBLIC_CONFIG</span><span class="p">|</span><span class="no">PRIVATE_CONFIG</span><span class="p">&gt;</span>
 <span class="w">   </span><span class="p">[</span><span class="nb">dependency1...</span><span class="p">]</span>
 <span class="w">  </span><span class="p">]...</span>
 <span class="w">  </span><span class="p">[</span>
-<span class="w">   </span><span class="o">&lt;</span><span class="no">INTERFACE</span><span class="p">|</span><span class="no">PUBLIC</span><span class="p">|</span><span class="no">PRIVATE</span><span class="p">|</span><span class="no">INTERFACE_CONFIG</span><span class="p">|</span><span class="no">PUBLIC_CONFIG</span><span class="p">|</span><span class="no">PRIVATE_CONFIG</span><span class="o">&gt;</span>
+<span class="w">   </span><span class="p">&lt;</span><span class="no">INTERFACE</span><span class="p">|</span><span class="no">PUBLIC</span><span class="p">|</span><span class="no">PRIVATE</span><span class="p">|</span><span class="no">INTERFACE_CONFIG</span><span class="p">|</span><span class="no">PUBLIC_CONFIG</span><span class="p">|</span><span class="no">PRIVATE_CONFIG</span><span class="p">&gt;</span>
 <span class="w">   </span><span class="p">[</span><span class="no">PACKAGE</span><span class="w"> </span><span class="nv">&lt;dependency_name&gt;</span><span class="w"> </span><span class="p">[</span><span class="nf">find_package()</span><span class="w"> </span><span class="nb">argument1...</span><span class="p">]]...</span>
 <span class="w">  </span><span class="p">]...</span>
 <span class="nf">)</span>
@@ -605,7 +607,7 @@ repository</a>.</p>
 
 <span class="c"># Add project_options from https://github.com/aminya/project_options</span>
 <span class="c"># Change the version in the following URL to update the package (watch the releases of the repository for future updates)</span>
-<span class="nf">set(</span><span class="no">PROJECT_OPTIONS_VERSION</span><span class="w"> </span><span class="s">"v0.42.0"</span><span class="nf">)</span>
+<span class="nf">set(</span><span class="no">PROJECT_OPTIONS_VERSION</span><span class="w"> </span><span class="s">"v0.45.0"</span><span class="nf">)</span>
 <span class="nf">FetchContent_Declare(</span>
 <span class="w">  </span><span class="nb">_project_options</span>
 <span class="w">  </span><span class="no">URL</span><span class="w"> </span><span class="na">https://github.com/aminya/project_options/archive/refs/tags/</span><span class="o">${</span><span class="nt">PROJECT_OPTIONS_VERSION</span><span class="o">}</span><span class="p">.</span><span class="nb">zip</span><span class="nf">)</span>
@@ -650,6 +652,21 @@ the target:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">target_disable_gcc_analyzer(target)</span></code></p></li>
 </ul>
 </section>
+<section id="check-libfuzzer-support">
+<h1><code class="docutils literal notranslate"><span class="pre">check_libfuzzer_support</span></code><a class="headerlink" href="#check-libfuzzer-support" title="Link to this heading"></a></h1>
+<p>Check whether the current C++ compiler and linker support LibFuzzer.</p>
+<p>The probe compiles and links a minimal <code class="docutils literal notranslate"><span class="pre">LLVMFuzzerTestOneInput</span></code> entry point
+with <code class="docutils literal notranslate"><span class="pre">-fsanitize=fuzzer</span></code>. Any existing <code class="docutils literal notranslate"><span class="pre">CMAKE_REQUIRED_FLAGS</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CMAKE_REQUIRED_LINK_OPTIONS</span></code> are preserved and included in the probe.</p>
+<p>The result is stored in the caller-provided output variable as an internal
+CMake cache value and is also set in the caller’s normal variable scope.</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nf">check_libfuzzer_support(</span><span class="no">LIBFUZZER_SUPPORTED</span><span class="nf">)</span>
+<span class="nf">if(</span><span class="no">LIBFUZZER_SUPPORTED</span><span class="nf">)</span>
+<span class="w">  </span><span class="c"># Build LibFuzzer targets.</span>
+<span class="nf">endif()</span>
+</pre></div>
+</div>
+</section>
 <section id="check-clang-gnu-driver-on-windows">
 <h1><code class="docutils literal notranslate"><span class="pre">check_clang_gnu_driver_on_windows</span></code><a class="headerlink" href="#check-clang-gnu-driver-on-windows" title="Link to this heading"></a></h1>
 <p>Sets <code class="docutils literal notranslate"><span class="pre">&lt;output_variable&gt;</span></code> to <code class="docutils literal notranslate"><span class="pre">ON</span></code> when the compiler is clang targeting Windows through its <em>GNU</em>
@@ -688,7 +705,7 @@ static runtime is left alone, since switching to the shared one means the loader
 <span class="nf">link_shared_sanitizer(</span><span class="nb">myproject_project_options</span><span class="nf">)</span>
 </pre></div>
 </div>
-<p>Safe to call more than once, and a no-op for non-clang compilers.</p>
+<p>Safe to call more than once, and a no-op for non-clang compilers or Emscripten targets.</p>
 </section>
 <section id="enable-windows-clang-sanitizers">
 <h1><code class="docutils literal notranslate"><span class="pre">enable_windows_clang_sanitizers</span></code><a class="headerlink" href="#enable-windows-clang-sanitizers" title="Link to this heading"></a></h1>
@@ -720,6 +737,10 @@ another directory are handled too — <code class="docutils literal notranslate"
 driven from a helper target instead.</p>
 <p>Give it every binary that has to load the runtime: the executables you run, and any tool that loads
 an instrumented shared library (a plugin validator, a test host).</p>
+<p>When AddressSanitizer is enabled through <code class="docutils literal notranslate"><span class="pre">project_options</span></code>, executable, shared-library, and module
+targets that link the options target are detected automatically at the end of directory processing.
+Call this function explicitly for custom hosts or plugin loaders that are not connected to that target
+graph.</p>
 <div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nf">install_sanitizer_runtime(</span><span class="nb">my_exe</span><span class="w"> </span><span class="nb">my_tests</span><span class="nf">)</span>
 </pre></div>
 </div>
@@ -894,7 +915,7 @@ triplets</a></p>
 <span class="w">  </span><span class="no">REPOSITORY_PATH</span>
 <span class="w">  </span><span class="s">"$ENV{HOME}/vcpkg"</span>
 <span class="w">  </span><span class="no">REVISION</span>
-<span class="w">  </span><span class="nb">ecd22cc3acc8ee3c406e566db1e19ece1f17f409</span>
+<span class="w">  </span><span class="m">9</span><span class="nb">eec002df1cd109f8f104cd966a763daf9751489</span>
 <span class="nf">)</span>
 </pre></div>
 </div>
@@ -922,7 +943,7 @@ triplets</a></p>
 <span class="w">  </span><span class="no">REPOSITORY_PATH</span>
 <span class="w">  </span><span class="s">"$ENV{HOME}/vcpkg"</span>
 <span class="w">  </span><span class="no">REVISION</span>
-<span class="w">  </span><span class="nb">ecd22cc3acc8ee3c406e566db1e19ece1f17f409</span>
+<span class="w">  </span><span class="m">9</span><span class="nb">eec002df1cd109f8f104cd966a763daf9751489</span>
 <span class="nf">)</span>
 </pre></div>
 </div>

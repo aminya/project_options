@@ -15,8 +15,8 @@
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=8d643f27"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -56,6 +56,7 @@
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#target-link-system-libraries"><code class="docutils literal notranslate"><span class="pre">target_link_system_libraries</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#dynamic-project-options"><code class="docutils literal notranslate"><span class="pre">dynamic_project_options</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#target-disable-static-analysis"><code class="docutils literal notranslate"><span class="pre">target_disable_static_analysis</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="src/index.html#check-libfuzzer-support"><code class="docutils literal notranslate"><span class="pre">check_libfuzzer_support</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#check-clang-gnu-driver-on-windows"><code class="docutils literal notranslate"><span class="pre">check_clang_gnu_driver_on_windows</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#check-msvc-debug-runtime"><code class="docutils literal notranslate"><span class="pre">check_msvc_debug_runtime</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#link-shared-sanitizer"><code class="docutils literal notranslate"><span class="pre">link_shared_sanitizer</span></code></a></li>
@@ -153,6 +154,7 @@
 
 <span class="c"># set a default CXX standard for the tools and targets that do not specify them.</span>
 <span class="c"># If commented, the latest supported standard for your compiler is automatically set.</span>
+<span class="c"># Automatic selection includes C++23 and C++26 when CMake exposes support for them.</span>
 <span class="c"># set(CMAKE_CXX_STANDARD 20)</span>
 
 <span class="nf">include(</span><span class="nb">FetchContent</span><span class="nf">)</span>
@@ -162,7 +164,7 @@
 
 <span class="c"># Add project_options from https://github.com/aminya/project_options</span>
 <span class="c"># Change the version in the following URL to update the package (watch the releases of the repository for future updates)</span>
-<span class="nf">set(</span><span class="no">PROJECT_OPTIONS_VERSION</span><span class="w"> </span><span class="s">"v0.42.0"</span><span class="nf">)</span>
+<span class="nf">set(</span><span class="no">PROJECT_OPTIONS_VERSION</span><span class="w"> </span><span class="s">"v0.45.0"</span><span class="nf">)</span>
 <span class="nf">FetchContent_Declare(</span>
 <span class="w">  </span><span class="nb">_project_options</span>
 <span class="w">  </span><span class="no">URL</span><span class="w"> </span><span class="na">https://github.com/aminya/project_options/archive/refs/tags/</span><span class="o">${</span><span class="nt">PROJECT_OPTIONS_VERSION</span><span class="o">}</span><span class="p">.</span><span class="nb">zip</span><span class="nf">)</span>
@@ -172,7 +174,7 @@
 <span class="c"># install vcpkg dependencies: - should be called before defining project()</span>
 <span class="nf">run_vcpkg(</span>
 <span class="w">    </span><span class="no">VCPKG_URL</span><span class="w"> </span><span class="s">"https://github.com/microsoft/vcpkg.git"</span>
-<span class="w">    </span><span class="no">VCPKG_REV</span><span class="w"> </span><span class="s">"0cb95c860ea83aafc1b24350510b30dec535989a"</span>
+<span class="w">    </span><span class="no">VCPKG_REV</span><span class="w"> </span><span class="s">"9eec002df1cd109f8f104cd966a763daf9751489"</span>
 <span class="nf">)</span>
 <span class="c"># Install conan dependencies: - should be called before defining project()</span>
 <span class="nf">run_conan()</span>
@@ -340,7 +342,7 @@
 </section>
 <section id="license">
 <h3>License<a class="headerlink" href="#license" title="Link to this heading"></a></h3>
-<p>This project can be used under the terms of either the <a class="reference internal" href="#../../LICENSE.txt"><span class="xref myst">MIT license</span></a> or the <a class="reference internal" href="#../../Unlicense.txt"><span class="xref myst">Unlicense</span></a> depending on your choice.</p>
+<p>This project can be used under the terms of either the <a class="reference external" href="../../LICENSE.txt"><span class="xref myst">MIT license</span></a> or the <a class="reference external" href="../../Unlicense.txt"><span class="xref myst">Unlicense</span></a> depending on your choice.</p>
 </section>
 </section>
 </section>
@@ -365,6 +367,7 @@
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#target-link-system-libraries"><code class="docutils literal notranslate"><span class="pre">target_link_system_libraries</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#dynamic-project-options"><code class="docutils literal notranslate"><span class="pre">dynamic_project_options</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#target-disable-static-analysis"><code class="docutils literal notranslate"><span class="pre">target_disable_static_analysis</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="src/index.html#check-libfuzzer-support"><code class="docutils literal notranslate"><span class="pre">check_libfuzzer_support</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#check-clang-gnu-driver-on-windows"><code class="docutils literal notranslate"><span class="pre">check_clang_gnu_driver_on_windows</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#check-msvc-debug-runtime"><code class="docutils literal notranslate"><span class="pre">check_msvc_debug_runtime</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="src/index.html#link-shared-sanitizer"><code class="docutils literal notranslate"><span class="pre">link_shared_sanitizer</span></code></a></li>
